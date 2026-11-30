@@ -312,6 +312,12 @@ if (BDSIM_BUILD_STATIC_LIBS)
   add_dependencies(${BDSIM_LIB_NAME_STATIC} bdsimRootDicts)
 endif()
 
+# histogram accumulators shared with rebdsim (only depends on ROOT)
+target_link_libraries(${BDSIM_LIB_NAME} bdsimAccumulator)
+if (BDSIM_BUILD_STATIC_LIBS)
+  target_link_libraries(${BDSIM_LIB_NAME_STATIC} bdsimAccumulator)
+endif()
+
 # Install the targets:
 set(executables bdsimExec)
 if (BDSIM_BUILD_STATIC_LIBS)
