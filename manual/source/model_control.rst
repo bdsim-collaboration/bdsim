@@ -1995,6 +1995,7 @@ Examples: ::
 | dna_1                        | Variant 1 of G4EmDNAPhysics list. Uses G4EmDNAPhysics_option1.         |
 +------------------------------+------------------------------------------------------------------------+
 | dna_X                        | Variant X of G4EmDNAPhysics list, where X is one of 1,2,3,4,5,6,7.     |
+|                              | From Geant4 v11.5.0 onwards (inc.) only 2,4,6 are available.           |
 +------------------------------+------------------------------------------------------------------------+
 | em                           | Transportation of primary particles, ionisation, Bremsstrahlung,       |
 |                              | Cherenkov, multiple scattering. Uses `G4EmStandardPhysics`.            |
