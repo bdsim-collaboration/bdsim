@@ -12,14 +12,17 @@ if you'd like to give us feedback or help in the development.  See :ref:`support
 * Any aperture shape can be used for both the inside and the outside of a collimator.
 
 
-v1.8.3 - 2026 / 11 / 27
+v1.8.3 - 2026 / 12 / 07
 =======================
 
 Bug Fixes
 ---------
 
+* Fix compilation with Geant4 11.5.0.
 * Fix a segfault when querying a field map that is overlaid on a replica volume.
-* Fix a field query that is queried in time. It would take the number of points from y and not t.
+* Fix a field query that is queried in time. It would take the number of points from `y` and not `t`.
+
+No change of data version or structures and no new features.
 
 
 v1.8.2 - 2026 / 11 / 12
@@ -41,7 +44,7 @@ Bug Fixes
 * Change the local GDML schema lookup to be relative to the BDSIM shared library instead
   of the BDSIM executable to aid the Python bindings.
 
-No change of data version or structures and no new features.
+
 
 
 v1.8.1 - 2026 / 10 / 20
