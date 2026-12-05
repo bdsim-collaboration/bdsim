@@ -123,14 +123,18 @@ along with BDSIM.  If not, see <http://www.gnu.org/licenses/>.
 #include "BDSPhysicsChannelling.hh"
 #include "BDSPhysicsRadioactivation.hh"
 #include "G4EmDNAPhysics.hh"
-#include "G4EmDNAPhysics_option1.hh"
 #include "G4EmDNAPhysics_option2.hh"
-#include "G4EmDNAPhysics_option3.hh"
 #include "G4EmDNAPhysics_option4.hh"
-#include "G4EmDNAPhysics_option5.hh"
 #include "G4EmDNAPhysics_option6.hh"
-#include "G4EmDNAPhysics_option7.hh"
 #include "G4HadronPhysicsShieldingLEND.hh"
+
+#if G4VERSION_NUMBER < 1150
+#include "G4EmDNAPhysics_option1.hh"
+#include "G4EmDNAPhysics_option3.hh"
+#include "G4EmDNAPhysics_option5.hh"
+#include "G4EmDNAPhysics_option7.hh"
+#endif
+
 #endif
 
 #if G4VERSION_NUMBER < 1070
@@ -260,13 +264,17 @@ BDSModularPhysicsList::BDSModularPhysicsList(const G4String& physicsList):
 #if G4VERSION_NUMBER > 1039
   physicsConstructors.insert(std::make_pair("channelling",            &BDSModularPhysicsList::Channelling));
   physicsConstructors.insert(std::make_pair("dna",                    &BDSModularPhysicsList::DNA));
-  physicsConstructors.insert(std::make_pair("dna_1",                  &BDSModularPhysicsList::DNA));
   physicsConstructors.insert(std::make_pair("dna_2",                  &BDSModularPhysicsList::DNA));
-  physicsConstructors.insert(std::make_pair("dna_3",                  &BDSModularPhysicsList::DNA));
   physicsConstructors.insert(std::make_pair("dna_4",                  &BDSModularPhysicsList::DNA));
-  physicsConstructors.insert(std::make_pair("dna_5",                  &BDSModularPhysicsList::DNA));
   physicsConstructors.insert(std::make_pair("dna_6",                  &BDSModularPhysicsList::DNA));
+
+#if G4VERSION_NUMBER < 1150
+  physicsConstructors.insert(std::make_pair("dna_1",                  &BDSModularPhysicsList::DNA));
+  physicsConstructors.insert(std::make_pair("dna_3",                  &BDSModularPhysicsList::DNA));
+  physicsConstructors.insert(std::make_pair("dna_5",                  &BDSModularPhysicsList::DNA));
   physicsConstructors.insert(std::make_pair("dna_7",                  &BDSModularPhysicsList::DNA));
+#endif
+
   physicsConstructors.insert(std::make_pair("radioactivation",        &BDSModularPhysicsList::Radioactivation));
   physicsConstructors.insert(std::make_pair("shielding_lend",         &BDSModularPhysicsList::ShieldingLEND));
 #endif
@@ -307,6 +315,7 @@ BDSModularPhysicsList::BDSModularPhysicsList(const G4String& physicsList):
     {incompatible.insert(std::make_pair(kv.first, std::vector<G4String>()));}
   incompatible["annihi_to_mumu"] = {"em_extra"};
   incompatible["cherenkov"] = {"optical"};
+#if G4VERSION_NUMBER < 1150
   incompatible["dna"]    = {"dna_1", "dna_2", "dna_3", "dna_4", "dna_5", "dna_6", "dna_7", "dna_chemistry", "dna_chemistry_1", "dna_chemistry_2", "dna_chemistry_3"};
   incompatible["dna_1"]  = {"dna",   "dna_2", "dna_3", "dna_4", "dna_5", "dna_6", "dna_7", "dna_chemistry", "dna_chemistry_1", "dna_chemistry_2", "dna_chemistry_3"};
   incompatible["dna_2"]  = {"dna_1", "dna",   "dna_3", "dna_4", "dna_5", "dna_6", "dna_7", "dna_chemistry", "dna_chemistry_1", "dna_chemistry_2", "dna_chemistry_3"};
@@ -319,6 +328,16 @@ BDSModularPhysicsList::BDSModularPhysicsList(const G4String& physicsList):
   incompatible["dna_chemistry_1"]  = {"dna", "dna_1", "dna_2", "dna_3", "dna_4", "dna_5", "dna_6", "dna_7",  "dna_chemistry",   "dna_chemistry_2", "dna_chemistry_3"};
   incompatible["dna_chemistry_2"]  = {"dna", "dna_1", "dna_2", "dna_3", "dna_4", "dna_5", "dna_6", "dna_7",  "dna_chemistry_1", "dna_chemistry",   "dna_chemistry_3"};
   incompatible["dna_chemistry_3"]  = {"dna", "dna_1", "dna_2", "dna_3", "dna_4", "dna_5", "dna_6", "dna_7",  "dna_chemistry_1", "dna_chemistry_2", "dna_chemistry"};
+#else
+  incompatible["dna"]    = {"dna_2", "dna_4", "dna_6", "dna_chemistry", "dna_chemistry_1", "dna_chemistry_2", "dna_chemistry_3"};
+  incompatible["dna_2"]  = {"dna",   "dna_4", "dna_6", "dna_chemistry", "dna_chemistry_1", "dna_chemistry_2", "dna_chemistry_3"};
+  incompatible["dna_4"]  = {"dna",   "dna_2", "dna_6", "dna_chemistry", "dna_chemistry_1", "dna_chemistry_2", "dna_chemistry_3"};
+  incompatible["dna_6"]  = {"dna",   "dna_2", "dna_4", "dna_chemistry", "dna_chemistry_1", "dna_chemistry_2", "dna_chemistry_3"};
+  incompatible["dna_chemistry"]    = {"dna", "dna_2", "dna_4", "dna_6", "dna_chemistry_1", "dna_chemistry_2", "dna_chemistry_3"};
+  incompatible["dna_chemistry_1"]  = {"dna", "dna_2", "dna_4", "dna_6", "dna_chemistry",   "dna_chemistry_2", "dna_chemistry_3"};
+  incompatible["dna_chemistry_2"]  = {"dna", "dna_2", "dna_4", "dna_6", "dna_chemistry_1", "dna_chemistry",   "dna_chemistry_3"};
+  incompatible["dna_chemistry_3"]  = {"dna", "dna_2", "dna_4", "dna_6", "dna_chemistry_1", "dna_chemistry_2", "dna_chemistry"};
+#endif
   incompatible["em"]     = {"em_ss", "em_wvi", "em_1",   "em_2", "em_3", "em_4"};
   incompatible["em_ss"]  = {"em",    "em_wvi", "em_1",   "em_2", "em_3", "em_4"};
   incompatible["em_wvi"] = {"em",    "em_ss",  "em_1",   "em_2", "em_3", "em_4"};
@@ -1245,20 +1264,24 @@ void BDSModularPhysicsList::DNA()
     {
       if (temporaryName == "dna")
         {constructors.push_back(new G4EmDNAPhysics());}
-      else if (temporaryName == "dna_1")
-        {constructors.push_back(new G4EmDNAPhysics_option1());}
       else if (temporaryName == "dna_2")
         {constructors.push_back(new G4EmDNAPhysics_option2());}
-      else if (temporaryName == "dna_3")
-        {constructors.push_back(new G4EmDNAPhysics_option3());}
       else if (temporaryName == "dna_4")
         {constructors.push_back(new G4EmDNAPhysics_option4());}
-      else if (temporaryName == "dna_5")
-        {constructors.push_back(new G4EmDNAPhysics_option5());}
       else if (temporaryName == "dna_6")
         {constructors.push_back(new G4EmDNAPhysics_option6());}
+#if G4VERSION_NUMBER < 1150
+      else if (temporaryName == "dna_1")
+        {constructors.push_back(new G4EmDNAPhysics_option1());}
+      else if (temporaryName == "dna_3")
+        {constructors.push_back(new G4EmDNAPhysics_option3());}
+      else if (temporaryName == "dna_5")
+        {constructors.push_back(new G4EmDNAPhysics_option5());}
       else if (temporaryName == "dna_7")
         {constructors.push_back(new G4EmDNAPhysics_option7());}
+#endif
+      else
+        {throw BDSException(__METHOD_NAME__, "no constructor for "+temporaryName);}
       physicsActivated["dna"] = true;
     }
 }
