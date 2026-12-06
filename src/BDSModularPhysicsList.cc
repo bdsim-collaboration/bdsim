@@ -379,8 +379,26 @@ BDSModularPhysicsList::BDSModularPhysicsList(const G4String& physicsList):
 #if G4VERSION_NUMBER > 1039
   incompatible["shielding"].emplace_back("shielding_lend");
   incompatible["shielding_lend"] = {"shielding"};
+
+  // DNA lists are complete EM constructors of the same Geant4 type as the standard EM ones, so
+  // Geant4 would silently drop whichever is registered second. Forbid any combination.
+  for (const auto& kv : physicsConstructors)
+    {
+      const G4String& plName = kv.first;
+      if (!BDS::StrContains(plName, "dna"))
+        {continue;}
+      else
+        {
+          for (const G4String emName : {"em", "em_gs", "em_livermore", "em_livermore_polarised", "em_low_ep",
+                                        "em_penelope", "em_ss", "em_wvi", "em_1", "em_2", "em_3", "em_4"})
+            {
+              incompatible[plName].emplace_back(emName);
+              incompatible[emName].emplace_back(plName);
+            }
+        }
+    }
 #endif
-  
+
   ParsePhysicsList(physicsList);
   ConfigurePhysics();
 
