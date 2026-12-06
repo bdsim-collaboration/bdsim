@@ -32,8 +32,8 @@ Bug Fixes
   drop one or duplicate processes.
 * The :code:`ion_elastic_qmd` physics list is renamed to :code:`ion_inelastic_qmd` as it provides
   inelastic ion physics (`G4IonQMDPhysics`). The old name is still accepted as an alias.
-* :code:`muon` and :code:`muon_inelastic` can now be used together. They do not duplicate any
-  processes.
+* :code:`muon` and :code:`muon_inelastic` can now be used together, as can :code:`ion_elastic`
+  and :code:`ion_inelastic_qmd`. They do not duplicate any processes.
 * Fix a segfault when querying a field map that is overlaid on a replica volume.
 * Fix a field query that is queried in time. It would take the number of points from `y` and not `t`.
 
