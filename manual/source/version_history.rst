@@ -19,6 +19,21 @@ Bug Fixes
 ---------
 
 * Fix compilation with Geant4 11.5.0.
+* Fix DNA and DNA chemistry physics lists depending on their order in :code:`physicsList`. Only
+  the last name in the list was used to choose the variant, so :code:`physicsList="dna_2 decay"` would
+  silently not construct any DNA physics.
+* DNA physics lists can no longer be used with standard EM physics lists (e.g. :code:`em`).
+  Both are complete EM constructors of the same type in Geant4, so whichever was registered
+  second was silently dropped. :code:`"em dna"` would run without any DNA physics and
+  :code:`"dna em"` would crash. The DNA lists should be used on their own.
+* Incompatible physics lists are now detected regardless of their order in :code:`physicsList`.
+  Previously, e.g. :code:`"em ionisation"` was rejected but :code:`"ionisation em"` was accepted.
+* More incompatible physics lists are now detected, where Geant4 would otherwise silently
+  drop one or duplicate processes.
+* The :code:`ion_elastic_qmd` physics list is renamed to :code:`ion_inelastic_qmd` as it provides
+  inelastic ion physics (`G4IonQMDPhysics`). The old name is still accepted as an alias.
+* :code:`muon` and :code:`muon_inelastic` can now be used together. They do not duplicate any
+  processes.
 * Fix a segfault when querying a field map that is overlaid on a replica volume.
 * Fix a field query that is queried in time. It would take the number of points from `y` and not `t`.
 
