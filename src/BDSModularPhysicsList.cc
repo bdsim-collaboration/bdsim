@@ -227,7 +227,7 @@ BDSModularPhysicsList::BDSModularPhysicsList(const G4String& physicsList):
   physicsConstructors.insert(std::make_pair("ion",                    &BDSModularPhysicsList::Ion));
   physicsConstructors.insert(std::make_pair("ion_binary",             &BDSModularPhysicsList::IonBinary));
   physicsConstructors.insert(std::make_pair("ion_elastic",            &BDSModularPhysicsList::IonElastic));
-  physicsConstructors.insert(std::make_pair("ion_elastic_qmd",        &BDSModularPhysicsList::IonElasticQMD));
+  physicsConstructors.insert(std::make_pair("ion_inelastic_qmd",      &BDSModularPhysicsList::IonInelasticQMD));
   physicsConstructors.insert(std::make_pair("ion_em_dissociation",    &BDSModularPhysicsList::IonEMDissociation));
   physicsConstructors.insert(std::make_pair("ion_inclxx",             &BDSModularPhysicsList::IonINCLXX));
   physicsConstructors.insert(std::make_pair("ionisation",             &BDSModularPhysicsList::Ionisation));
@@ -294,6 +294,7 @@ BDSModularPhysicsList::BDSModularPhysicsList(const G4String& physicsList):
   aliasToOriginal["hadronic"]      = "ftfp_bert";
   aliasToOriginal["hadronic_hp"]   = "ftfp_bert_hp";
   aliasToOriginal["ionbinary"]     = "ion_binary";
+  aliasToOriginal["ion_elastic_qmd"] = "ion_inelastic_qmd";
   aliasToOriginal["ioninclxx"]     = "ion_inclxx";
   aliasToOriginal["ionphp"]        = "ion_php";
   aliasToOriginal["spindecay"]     = "decay_spin";
@@ -973,7 +974,7 @@ void BDSModularPhysicsList::IonElastic()
 }
 
 
-void BDSModularPhysicsList::IonElasticQMD()
+void BDSModularPhysicsList::IonInelasticQMD()
 {
   ConstructAllBaryons();
   ConstructAllIons();
@@ -981,10 +982,10 @@ void BDSModularPhysicsList::IonElasticQMD()
   ConstructAllMesons();
   ConstructAllShortLived();
   
-  if (!physicsActivated["ion_elastic_qmd"])
+  if (!physicsActivated["ion_inelastic_qmd"])
     {
       constructors.push_back(new G4IonQMDPhysics());
-      physicsActivated["ion_elastic_qmd"] = true;
+      physicsActivated["ion_inelastic_qmd"] = true;
     }
 }
 

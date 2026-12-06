@@ -2063,7 +2063,7 @@ Examples: ::
 +------------------------------+------------------------------------------------------------------------+
 | ion_elastic                  | `G4IonElasticPhysics`                                                  |
 +------------------------------+------------------------------------------------------------------------+
-| ion_elastic_qmd              | `G4IonQMDPhysics`                                                      |
+| ion_inelastic_qmd            | `G4IonQMDPhysics`                                                      |
 +------------------------------+------------------------------------------------------------------------+
 | ion_em_dissociation          | Electromagnetic dissociation for ions. Uses `G4EMDissociation`. May    |
 |                              | produce warnings. Experimental.                                        |
@@ -2153,6 +2153,8 @@ used names.
 | hadronic_hp               | ftfp_bert_hp             |
 +---------------------------+--------------------------+
 | ionbinary                 | ion_binary               |
++---------------------------+--------------------------+
+| ion_elastic_qmd           | ion_inelastic_qmd        |
 +---------------------------+--------------------------+
 | ioninclxx                 | ion_inclxx               |
 +---------------------------+--------------------------+

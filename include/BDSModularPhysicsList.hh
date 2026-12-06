@@ -185,7 +185,7 @@ private:
   void Ion();
   void IonBinary();
   void IonElastic();
-  void IonElasticQMD();
+  void IonInelasticQMD();
   void IonEMDissociation();
   void IonINCLXX();
   void Ionisation();
