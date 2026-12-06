@@ -4,7 +4,7 @@ l1: line = (c1);
 
 use, l1;
 
-option, physicsList="dna_chemistry";
+option, physicsList="dna_chemistry_1";
 
 option, checkOverlaps=1;
 
