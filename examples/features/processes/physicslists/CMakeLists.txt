@@ -67,6 +67,7 @@ if (${Geant4_VERSION} VERSION_GREATER 10.3)
   simple_testing(physics-dna-2             "--file=dna_2.gmad"              ${OVERLAP_CHECK})
   simple_testing(physics-dna-4             "--file=dna_4.gmad"              ${OVERLAP_CHECK}) 
   simple_testing(physics-dna-6             "--file=dna_6.gmad"              ${OVERLAP_CHECK})
+  simple_fail(physics-dna-with-em          "--file=dna_with_em.gmad"        ${OVERLAP_CHECK})
   
 if (${Geant4_VERSION} VERSION_LESS 11.5)
   simple_testing(physics-dna-1             "--file=dna_1.gmad"              ${OVERLAP_CHECK})
