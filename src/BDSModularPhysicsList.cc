@@ -123,14 +123,18 @@ along with BDSIM.  If not, see <http://www.gnu.org/licenses/>.
 #include "BDSPhysicsChannelling.hh"
 #include "BDSPhysicsRadioactivation.hh"
 #include "G4EmDNAPhysics.hh"
-#include "G4EmDNAPhysics_option1.hh"
 #include "G4EmDNAPhysics_option2.hh"
-#include "G4EmDNAPhysics_option3.hh"
 #include "G4EmDNAPhysics_option4.hh"
-#include "G4EmDNAPhysics_option5.hh"
 #include "G4EmDNAPhysics_option6.hh"
-#include "G4EmDNAPhysics_option7.hh"
 #include "G4HadronPhysicsShieldingLEND.hh"
+
+#if G4VERSION_NUMBER < 1150
+#include "G4EmDNAPhysics_option1.hh"
+#include "G4EmDNAPhysics_option3.hh"
+#include "G4EmDNAPhysics_option5.hh"
+#include "G4EmDNAPhysics_option7.hh"
+#endif
+
 #endif
 
 #if G4VERSION_NUMBER < 1070
@@ -165,6 +169,7 @@ along with BDSIM.  If not, see <http://www.gnu.org/licenses/>.
 #include "G4Proton.hh"
 #include "G4ShortLivedConstructor.hh"
 
+#include <algorithm>
 #include <iomanip>
 #include <iterator>
 #include <limits>
@@ -223,7 +228,7 @@ BDSModularPhysicsList::BDSModularPhysicsList(const G4String& physicsList):
   physicsConstructors.insert(std::make_pair("ion",                    &BDSModularPhysicsList::Ion));
   physicsConstructors.insert(std::make_pair("ion_binary",             &BDSModularPhysicsList::IonBinary));
   physicsConstructors.insert(std::make_pair("ion_elastic",            &BDSModularPhysicsList::IonElastic));
-  physicsConstructors.insert(std::make_pair("ion_elastic_qmd",        &BDSModularPhysicsList::IonElasticQMD));
+  physicsConstructors.insert(std::make_pair("ion_inelastic_qmd",      &BDSModularPhysicsList::IonInelasticQMD));
   physicsConstructors.insert(std::make_pair("ion_em_dissociation",    &BDSModularPhysicsList::IonEMDissociation));
   physicsConstructors.insert(std::make_pair("ion_inclxx",             &BDSModularPhysicsList::IonINCLXX));
   physicsConstructors.insert(std::make_pair("ionisation",             &BDSModularPhysicsList::Ionisation));
@@ -260,13 +265,17 @@ BDSModularPhysicsList::BDSModularPhysicsList(const G4String& physicsList):
 #if G4VERSION_NUMBER > 1039
   physicsConstructors.insert(std::make_pair("channelling",            &BDSModularPhysicsList::Channelling));
   physicsConstructors.insert(std::make_pair("dna",                    &BDSModularPhysicsList::DNA));
-  physicsConstructors.insert(std::make_pair("dna_1",                  &BDSModularPhysicsList::DNA));
   physicsConstructors.insert(std::make_pair("dna_2",                  &BDSModularPhysicsList::DNA));
-  physicsConstructors.insert(std::make_pair("dna_3",                  &BDSModularPhysicsList::DNA));
   physicsConstructors.insert(std::make_pair("dna_4",                  &BDSModularPhysicsList::DNA));
-  physicsConstructors.insert(std::make_pair("dna_5",                  &BDSModularPhysicsList::DNA));
   physicsConstructors.insert(std::make_pair("dna_6",                  &BDSModularPhysicsList::DNA));
+
+#if G4VERSION_NUMBER < 1150
+  physicsConstructors.insert(std::make_pair("dna_1",                  &BDSModularPhysicsList::DNA));
+  physicsConstructors.insert(std::make_pair("dna_3",                  &BDSModularPhysicsList::DNA));
+  physicsConstructors.insert(std::make_pair("dna_5",                  &BDSModularPhysicsList::DNA));
   physicsConstructors.insert(std::make_pair("dna_7",                  &BDSModularPhysicsList::DNA));
+#endif
+
   physicsConstructors.insert(std::make_pair("radioactivation",        &BDSModularPhysicsList::Radioactivation));
   physicsConstructors.insert(std::make_pair("shielding_lend",         &BDSModularPhysicsList::ShieldingLEND));
 #endif
@@ -286,6 +295,7 @@ BDSModularPhysicsList::BDSModularPhysicsList(const G4String& physicsList):
   aliasToOriginal["hadronic"]      = "ftfp_bert";
   aliasToOriginal["hadronic_hp"]   = "ftfp_bert_hp";
   aliasToOriginal["ionbinary"]     = "ion_binary";
+  aliasToOriginal["ion_elastic_qmd"] = "ion_inelastic_qmd";
   aliasToOriginal["ioninclxx"]     = "ion_inclxx";
   aliasToOriginal["ionphp"]        = "ion_php";
   aliasToOriginal["spindecay"]     = "decay_spin";
@@ -307,6 +317,7 @@ BDSModularPhysicsList::BDSModularPhysicsList(const G4String& physicsList):
     {incompatible.insert(std::make_pair(kv.first, std::vector<G4String>()));}
   incompatible["annihi_to_mumu"] = {"em_extra"};
   incompatible["cherenkov"] = {"optical"};
+#if G4VERSION_NUMBER < 1150
   incompatible["dna"]    = {"dna_1", "dna_2", "dna_3", "dna_4", "dna_5", "dna_6", "dna_7", "dna_chemistry", "dna_chemistry_1", "dna_chemistry_2", "dna_chemistry_3"};
   incompatible["dna_1"]  = {"dna",   "dna_2", "dna_3", "dna_4", "dna_5", "dna_6", "dna_7", "dna_chemistry", "dna_chemistry_1", "dna_chemistry_2", "dna_chemistry_3"};
   incompatible["dna_2"]  = {"dna_1", "dna",   "dna_3", "dna_4", "dna_5", "dna_6", "dna_7", "dna_chemistry", "dna_chemistry_1", "dna_chemistry_2", "dna_chemistry_3"};
@@ -319,18 +330,17 @@ BDSModularPhysicsList::BDSModularPhysicsList(const G4String& physicsList):
   incompatible["dna_chemistry_1"]  = {"dna", "dna_1", "dna_2", "dna_3", "dna_4", "dna_5", "dna_6", "dna_7",  "dna_chemistry",   "dna_chemistry_2", "dna_chemistry_3"};
   incompatible["dna_chemistry_2"]  = {"dna", "dna_1", "dna_2", "dna_3", "dna_4", "dna_5", "dna_6", "dna_7",  "dna_chemistry_1", "dna_chemistry",   "dna_chemistry_3"};
   incompatible["dna_chemistry_3"]  = {"dna", "dna_1", "dna_2", "dna_3", "dna_4", "dna_5", "dna_6", "dna_7",  "dna_chemistry_1", "dna_chemistry_2", "dna_chemistry"};
-  incompatible["em"]     = {"em_ss", "em_wvi", "em_1",   "em_2", "em_3", "em_4"};
-  incompatible["em_ss"]  = {"em",    "em_wvi", "em_1",   "em_2", "em_3", "em_4"};
-  incompatible["em_wvi"] = {"em",    "em_ss",  "em_1",   "em_2", "em_3", "em_4"};
-  incompatible["em_1"]   = {"em",    "em_ss",  "em_wvi", "em_2", "em_3", "em_4"};
-  incompatible["em_2"]   = {"em",    "em_ss",  "em_wvi", "em_1", "em_3", "em_4"};
-  incompatible["em_3"]   = {"em",    "em_ss",  "em_wvi", "em_1", "em_2", "em_4"};
-  incompatible["em_4"]   = {"em",    "em_ss",  "em_wvi", "em_1", "em_2", "em_3"};
-  incompatible["em_livermore"] = {"em_livermore_polarised"};
+#else
+  incompatible["dna"]    = {"dna_2", "dna_4", "dna_6", "dna_chemistry", "dna_chemistry_1", "dna_chemistry_2", "dna_chemistry_3"};
+  incompatible["dna_2"]  = {"dna",   "dna_4", "dna_6", "dna_chemistry", "dna_chemistry_1", "dna_chemistry_2", "dna_chemistry_3"};
+  incompatible["dna_4"]  = {"dna",   "dna_2", "dna_6", "dna_chemistry", "dna_chemistry_1", "dna_chemistry_2", "dna_chemistry_3"};
+  incompatible["dna_6"]  = {"dna",   "dna_2", "dna_4", "dna_chemistry", "dna_chemistry_1", "dna_chemistry_2", "dna_chemistry_3"};
+  incompatible["dna_chemistry"]    = {"dna", "dna_2", "dna_4", "dna_6", "dna_chemistry_1", "dna_chemistry_2", "dna_chemistry_3"};
+  incompatible["dna_chemistry_1"]  = {"dna", "dna_2", "dna_4", "dna_6", "dna_chemistry",   "dna_chemistry_2", "dna_chemistry_3"};
+  incompatible["dna_chemistry_2"]  = {"dna", "dna_2", "dna_4", "dna_6", "dna_chemistry_1", "dna_chemistry",   "dna_chemistry_3"};
+  incompatible["dna_chemistry_3"]  = {"dna", "dna_2", "dna_4", "dna_6", "dna_chemistry_1", "dna_chemistry_2", "dna_chemistry"};
+#endif
   incompatible["em_extra"] = {"muon", "muon_inelastic"};
-  incompatible["ftfp_bert"]    = {"ftfp_bert_hp", "ftf_bic", "qgsp_bert", "qgsp_bert_hp", "qgsp_bic", "qgsp_bic_hp"};
-  incompatible["ftfp_bert_hp"] = {"ftfp_bert",    "ftf_bic", "qgsp_bert", "qgsp_bert_hp", "qgsp_bic", "qgsp_bic_hp"};
-  incompatible["ftf_bic"]      = {"ftfp_bert", "ftfp_bert_hp", "qgsp_bert", "qgsp_bert_hp", "qgsp_bic", "qgsp_bic_hp"};
   incompatible["gamma_to_mumu"] = {"em_extra"};
   incompatible["hadronic_elastic"]      = {"hadronic_elastic_d", "hadronic_elastic_h", "hadronic_elastic_hp", "hadronic_elastic_lend", "hadronic_elastic_xs"};
   incompatible["hadronic_elastic_d"]    = {"hadronic_elastic",   "hadronic_elastic_h", "hadronic_elastic_hp", "hadronic_elastic_lend", "hadronic_elastic_xs"};
@@ -338,21 +348,50 @@ BDSModularPhysicsList::BDSModularPhysicsList(const G4String& physicsList):
   incompatible["hadronic_elastic_hp"]   = {"hadronic_elastic",   "hadronic_elastic_d", "hadronic_elastic_h",  "hadronic_elastic_lend", "hadronic_elastic_xs"};
   incompatible["hadronic_elastic_lend"] = {"hadronic_elastic",   "hadronic_elastic_d", "hadronic_elastic_h",  "hadronic_elastic_hp",   "hadronic_elastic_xs"};
   incompatible["hadronic_elastic_xs"]   = {"hadronic_elastic",   "hadronic_elastic_d", "hadronic_elastic_h",  "hadronic_elastic_hp",   "hadronic_elastic_lend"};
-  incompatible["ion_elastic"] = {"ion_elastic_qmd"};
-  incompatible["ionisation"] = {"em", "em_ss", "em_1", "em_2", "em_3", "em_4", "em_livermore"};
   incompatible["optical"] = {"cherenkov"};
-  incompatible["qgsp_bert"]    = {"ftfp_bert", "ftfp_bert_hp", "ftf_bic", "qgsp_bert_hp", "qgsp_bic",     "qgsp_bic_hp"};
-  incompatible["qgsp_bert_hp"] = {"ftfp_bert", "ftfp_bert_hp", "ftf_bic", "qgsp_bert",    "qgsp_bic",     "qgsp_bic_hp"};
-  incompatible["qgsp_bic"]     = {"ftfp_bert", "ftfp_bert_hp", "ftf_bic", "qgsp_bert",    "qgsp_bert_hp", "qgsp_bic_hp"};
-  incompatible["qgsp_bic_hp"]  = {"ftfp_bert", "ftfp_bert_hp", "ftf_bic", "qgsp_bert",    "qgsp_bert_hp", "qgsp_bic"};
   incompatible["muon"] = {"em_extra"};
-  incompatible["muon_inelastic"] = {"em_extra", "muon"};
+  incompatible["muon_inelastic"] = {"em_extra"};
 
+
+  // Lists that are complete constructors of the same Geant4 physics type, e.g. bElectromagnetic. Geant4
+  // silently drops whichever is registered second, so only one of each group may be used.
+  std::vector<G4String> emLists = {"em", "em_livermore", "em_livermore_polarised", "em_low_ep", "em_penelope",
+                                   "em_ss", "em_wvi", "em_1", "em_2", "em_3", "em_4"};
+  std::vector<G4String> hadronicInelasticLists = {"ftfp_bert", "ftfp_bert_hp", "ftf_bic", "qgsp_bert",
+                                                  "qgsp_bert_hp", "qgsp_bic", "qgsp_bic_hp", "shielding"};
+  std::vector<G4String> ionInelasticLists = {"ion", "ion_binary", "ion_inelastic_qmd", "ion_inclxx"};
 #if G4VERSION_NUMBER > 1019
-  for (const auto& name : {"em", "em_ss", "em_wvi", "em_1", "em_2", "em_3", "em_4"})
-    {incompatible[name].emplace_back("em_gs");}
-  incompatible["em_gs"] = {"em", "em_ss", "em_wvi", "em_1", "em_2", "em_3", "em_4"};
+  emLists.emplace_back("em_gs");
 #endif
+#if G4VERSION_NUMBER > 1022
+  ionInelasticLists.emplace_back("ion_php");
+#endif
+#if G4VERSION_NUMBER > 1039
+  hadronicInelasticLists.emplace_back("shielding_lend");
+  // DNA lists are complete EM constructors too.
+  for (const auto& kv : physicsConstructors)
+    {
+      if (BDS::StrContains(kv.first, "dna"))
+        {emLists.emplace_back(kv.first);}
+    }
+  // Both provide radioactive decay, so the processes would be duplicated.
+  incompatible["radioactivation"].emplace_back("decay_radioactive");
+#endif
+  for (const auto* group : {&emLists, &hadronicInelasticLists, &ionInelasticLists})
+    {
+      for (const auto& name : *group)
+        {
+          for (const auto& other : *group)
+            {
+              if (other != name)
+                {incompatible[name].emplace_back(other);}
+            }
+        }
+    }
+  // Ionisation duplicates the ionisation processes of every complete EM list.
+  for (const auto& name : emLists)
+    {incompatible["ionisation"].emplace_back(name);}
+
 #if G4VERSION_NUMBER > 1020
   incompatible["decay"].emplace_back("decay_spin"); // append for safety in future
   incompatible["decay_spin"] = {"decay"};
@@ -361,7 +400,7 @@ BDSModularPhysicsList::BDSModularPhysicsList(const G4String& physicsList):
   incompatible["shielding"].emplace_back("shielding_lend");
   incompatible["shielding_lend"] = {"shielding"};
 #endif
-  
+
   ParsePhysicsList(physicsList);
   ConfigurePhysics();
 
@@ -422,7 +461,6 @@ void BDSModularPhysicsList::ParsePhysicsList(const G4String& physListName)
     {
       G4String name = G4String(physicsListName); // convert string to G4String.
       name = BDS::LowerCase(name);
-      temporaryName = name; // copy to temporary variable
       
       // search aliases
       auto result = aliasToOriginal.find(name);
@@ -446,6 +484,7 @@ void BDSModularPhysicsList::ParsePhysicsList(const G4String& physListName)
         {
           G4cout << __METHOD_NAME__ << "Constructing \"" << result->first << "\" physics list" << G4endl;
           CheckIncompatiblePhysics(name);
+          temporaryName = name; // Used by constructors with several variants, e.g. DNA().
           auto mem = result->second;
           (this->*mem)(); // call the function pointer in this instance of the class
         }
@@ -546,18 +585,22 @@ void BDSModularPhysicsList::ConfigureOptical()
 
 void BDSModularPhysicsList::CheckIncompatiblePhysics(const G4String& singlePhysicsIn) const
 {
-  // no need to check if key is present as we control both maps in the constructor
-  const std::vector<G4String>& forbidden = incompatible.at(singlePhysicsIn);
-  
-  for (const auto& key : forbidden)
-    {// for each forbidden physics list, check if it's activated
-      if (physicsActivated.at(key))
+  // True if list a names list b as incompatible.
+  auto forbids = [this](const G4String& a, const G4String& b)
+  {
+    auto search = incompatible.find(a);
+    if (search == incompatible.end())
+      {return false;} // no incompatible vector of other physics lists
+    return std::find(search->second.begin(), search->second.end(), b) != search->second.end();
+  };
+
+  // Check both directions so that the result does not depend on the order of the lists.
+  for (const auto& kv : physicsActivated)
+    {
+      if (kv.second && (forbids(singlePhysicsIn, kv.first) || forbids(kv.first, singlePhysicsIn)))
         {
           G4cerr << __METHOD_NAME__ << "Incompatible physics list \"" << singlePhysicsIn
-                 << "\" being used with already used \"" << key << "\"" << G4endl;
-          G4cout << "\"" << singlePhysicsIn << "\" cannot be used with the following:" << G4endl;
-          for (const auto& v : forbidden)
-            {G4cout << "\"" << v << "\"" << G4endl;}
+                 << "\" being used with already used \"" << kv.first << "\"" << G4endl;
           throw BDSException(__METHOD_NAME__, "Incompatible physics list.");
         }
     }
@@ -936,7 +979,7 @@ void BDSModularPhysicsList::IonElastic()
 }
 
 
-void BDSModularPhysicsList::IonElasticQMD()
+void BDSModularPhysicsList::IonInelasticQMD()
 {
   ConstructAllBaryons();
   ConstructAllIons();
@@ -944,10 +987,10 @@ void BDSModularPhysicsList::IonElasticQMD()
   ConstructAllMesons();
   ConstructAllShortLived();
   
-  if (!physicsActivated["ion_elastic_qmd"])
+  if (!physicsActivated["ion_inelastic_qmd"])
     {
       constructors.push_back(new G4IonQMDPhysics());
-      physicsActivated["ion_elastic_qmd"] = true;
+      physicsActivated["ion_inelastic_qmd"] = true;
     }
 }
 
@@ -1245,20 +1288,24 @@ void BDSModularPhysicsList::DNA()
     {
       if (temporaryName == "dna")
         {constructors.push_back(new G4EmDNAPhysics());}
-      else if (temporaryName == "dna_1")
-        {constructors.push_back(new G4EmDNAPhysics_option1());}
       else if (temporaryName == "dna_2")
         {constructors.push_back(new G4EmDNAPhysics_option2());}
-      else if (temporaryName == "dna_3")
-        {constructors.push_back(new G4EmDNAPhysics_option3());}
       else if (temporaryName == "dna_4")
         {constructors.push_back(new G4EmDNAPhysics_option4());}
-      else if (temporaryName == "dna_5")
-        {constructors.push_back(new G4EmDNAPhysics_option5());}
       else if (temporaryName == "dna_6")
         {constructors.push_back(new G4EmDNAPhysics_option6());}
+#if G4VERSION_NUMBER < 1150
+      else if (temporaryName == "dna_1")
+        {constructors.push_back(new G4EmDNAPhysics_option1());}
+      else if (temporaryName == "dna_3")
+        {constructors.push_back(new G4EmDNAPhysics_option3());}
+      else if (temporaryName == "dna_5")
+        {constructors.push_back(new G4EmDNAPhysics_option5());}
       else if (temporaryName == "dna_7")
         {constructors.push_back(new G4EmDNAPhysics_option7());}
+#endif
+      else
+        {throw BDSException(__METHOD_NAME__, "no constructor for "+temporaryName);}
       physicsActivated["dna"] = true;
     }
 }
@@ -1299,11 +1346,11 @@ void BDSModularPhysicsList::ShieldingLEND()
 #if G4VERSION_NUMBER > 1119
 void BDSModularPhysicsList::XrayReflection()
 {
-  if (!physicsActivated["xray_relfection"])
+  if (!physicsActivated["xray_reflection"])
     {
       G4double sr = BDSGlobalConstants::Instance()->XrayAllSurfaceRoughness();
       constructors.push_back(new BDSPhysicsXrayReflection(sr));
-      physicsActivated["xray_relfection"] = true;
+      physicsActivated["xray_reflection"] = true;
     }
 }
 #endif

@@ -1982,7 +1982,10 @@ Examples: ::
 |                              | Geant4 tracking integrators track spin correctly. Uses                 |
 |                              | `G4SpinDecayPhysics`. Available from Geant4.10.2.p01 onwards.          |
 +------------------------------+------------------------------------------------------------------------+
-| dna                          | G4EmDNAPhysics list.  Only applies to G4_WATER material.               |
+| dna                          | G4EmDNAPhysics list. Only applies to G4_WATER material. This and all   |
+|                              | `dna_X` variants are complete EM physics lists and replace standard EM |
+|                              | physics, so they cannot be used with `em` or any other `em_*` list     |
+|                              | except `em_extra`.                                                     |
 +------------------------------+------------------------------------------------------------------------+
 | dna_chemistry                | G4EmDNAChemistry list. From Geant4 10.2 onwards.                       |
 +------------------------------+------------------------------------------------------------------------+
@@ -1995,6 +1998,7 @@ Examples: ::
 | dna_1                        | Variant 1 of G4EmDNAPhysics list. Uses G4EmDNAPhysics_option1.         |
 +------------------------------+------------------------------------------------------------------------+
 | dna_X                        | Variant X of G4EmDNAPhysics list, where X is one of 1,2,3,4,5,6,7.     |
+|                              | From Geant4 v11.5.0 onwards (inc.) only 2,4,6 are available.           |
 +------------------------------+------------------------------------------------------------------------+
 | em                           | Transportation of primary particles, ionisation, Bremsstrahlung,       |
 |                              | Cherenkov, multiple scattering. Uses `G4EmStandardPhysics`.            |
@@ -2062,7 +2066,7 @@ Examples: ::
 +------------------------------+------------------------------------------------------------------------+
 | ion_elastic                  | `G4IonElasticPhysics`                                                  |
 +------------------------------+------------------------------------------------------------------------+
-| ion_elastic_qmd              | `G4IonQMDPhysics`                                                      |
+| ion_inelastic_qmd            | `G4IonQMDPhysics`                                                      |
 +------------------------------+------------------------------------------------------------------------+
 | ion_em_dissociation          | Electromagnetic dissociation for ions. Uses `G4EMDissociation`. May    |
 |                              | produce warnings. Experimental.                                        |
@@ -2152,6 +2156,8 @@ used names.
 | hadronic_hp               | ftfp_bert_hp             |
 +---------------------------+--------------------------+
 | ionbinary                 | ion_binary               |
++---------------------------+--------------------------+
+| ion_elastic_qmd           | ion_inelastic_qmd        |
 +---------------------------+--------------------------+
 | ioninclxx                 | ion_inclxx               |
 +---------------------------+--------------------------+

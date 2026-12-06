@@ -30,7 +30,7 @@ simple_testing(physics-hadronic-elastic-hp    "--file=hadronic_elastic_hp.gmad" 
 simple_testing(physics-hadronic-elastic-xs    "--file=hadronic_elastic_xs.gmad"    ${OVERLAP_CHECK})
 simple_testing(physics-ion                    "--file=ion.gmad"                    ${OVERLAP_CHECK})
 simple_testing(physics-ion-elastic            "--file=ion_elastic.gmad"            ${OVERLAP_CHECK})
-simple_testing(physics-ion-elastic-qmd        "--file=ion_elastic_qmd.gmad"        ${OVERLAP_CHECK})
+simple_testing(physics-ion-inelastic-qmd      "--file=ion_inelastic_qmd.gmad"      ${OVERLAP_CHECK})
 simple_testing(physics-ion-em-dissociation    "--file=ion_em_dissociation.gmad"    ${OVERLAP_CHECK})
 simple_testing(physics-ionisation             "--file=ionisation.gmad"             ${OVERLAP_CHECK})
 simple_testing(physics-muon                   "--file=muon.gmad"                   ${OVERLAP_CHECK})
@@ -64,14 +64,24 @@ endif()
 if (${Geant4_VERSION} VERSION_GREATER 10.3)
   simple_testing(physics-decay-muonic-atom "--file=decay_muonic_atom.gmad"  ${OVERLAP_CHECK})
   simple_testing(physics-dna               "--file=dna.gmad"                ${OVERLAP_CHECK})
-  simple_testing(physics-dna-1             "--file=dna_1.gmad"              ${OVERLAP_CHECK})
   simple_testing(physics-dna-2             "--file=dna_2.gmad"              ${OVERLAP_CHECK})
-  simple_testing(physics-dna-3             "--file=dna_3.gmad"              ${OVERLAP_CHECK})
-  simple_testing(physics-dna-4             "--file=dna_4.gmad"              ${OVERLAP_CHECK})
-  simple_testing(physics-dna-5             "--file=dna_5.gmad"              ${OVERLAP_CHECK})
+  simple_testing(physics-dna-4             "--file=dna_4.gmad"              ${OVERLAP_CHECK}) 
   simple_testing(physics-dna-6             "--file=dna_6.gmad"              ${OVERLAP_CHECK})
+  simple_fail(physics-dna-with-em          "--file=dna_with_em.gmad"        ${OVERLAP_CHECK})
+  
+if (${Geant4_VERSION} VERSION_LESS 11.5)
+  simple_testing(physics-dna-1             "--file=dna_1.gmad"              ${OVERLAP_CHECK})
+  simple_testing(physics-dna-3             "--file=dna_3.gmad"              ${OVERLAP_CHECK})
+  simple_testing(physics-dna-5             "--file=dna_5.gmad"              ${OVERLAP_CHECK})
   simple_testing(physics-dna-7             "--file=dna_7.gmad"              ${OVERLAP_CHECK})
-  simple_testing(physics-radioactivation        "--file=radioactivation.gmad"        ${OVERLAP_CHECK})
+else()
+  simple_fail(physics-dna-1                "--file=dna_1.gmad"              ${OVERLAP_CHECK})
+  simple_fail(physics-dna-3                "--file=dna_3.gmad"              ${OVERLAP_CHECK})
+  simple_fail(physics-dna-5                "--file=dna_5.gmad"              ${OVERLAP_CHECK})
+  simple_fail(physics-dna-7                "--file=dna_7.gmad"              ${OVERLAP_CHECK})
+endif()
+
+  simple_testing(physics-radioactivation   "--file=radioactivation.gmad"    ${OVERLAP_CHECK})
 endif()
 
 #if (G4_MINOR_VERSION GREATER 6)
@@ -131,6 +141,7 @@ simple_testing(physics-alias-cerenkov    "--file=alias_cerenkov.gmad"     ${OVER
 simple_testing(physics-alias-emlow       "--file=alias_emlow.gmad"        ${OVERLAP_CHECK})
 simple_testing_long(physics-alias-hadronic-hp "--file=alias_hadronic_hp.gmad"  ${OVERLAP_CHECK})
 simple_testing(physics-alias-synchrad    "--file=alias_synchrad.gmad"     ${OVERLAP_CHECK})
+simple_testing(physics-alias-ion-elastic-qmd "--file=ion_elastic_qmd.gmad"   ${OVERLAP_CHECK})
 
 
 #incompatible physics lists
@@ -138,4 +149,5 @@ simple_fail(physics-g4-incorrect      "--file=g4_incorrect.gmad"       ${OVERLAP
 simple_fail(physics-incompatible-1    "--file=incompatible1.gmad"      ${OVERLAP_CHECK})
 simple_fail(physics-incompatible-2    "--file=incompatible2.gmad"      ${OVERLAP_CHECK})
 simple_fail(physics-incompatible-3    "--file=incompatible3.gmad"      ${OVERLAP_CHECK})
+simple_fail(physics-incompatible-4    "--file=incompatible4.gmad"      ${OVERLAP_CHECK})
 
