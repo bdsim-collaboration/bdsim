@@ -1340,11 +1340,11 @@ void BDSModularPhysicsList::ShieldingLEND()
 #if G4VERSION_NUMBER > 1119
 void BDSModularPhysicsList::XrayReflection()
 {
-  if (!physicsActivated["xray_relfection"])
+  if (!physicsActivated["xray_reflection"])
     {
       G4double sr = BDSGlobalConstants::Instance()->XrayAllSurfaceRoughness();
       constructors.push_back(new BDSPhysicsXrayReflection(sr));
-      physicsActivated["xray_relfection"] = true;
+      physicsActivated["xray_reflection"] = true;
     }
 }
 #endif

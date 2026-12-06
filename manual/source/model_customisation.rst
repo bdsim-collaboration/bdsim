@@ -169,9 +169,9 @@ only a small number of these possible parameters are needed. An example is given
 +----------------------+-----------------------------------------------------------------+
 | electricInterpolator | Which interpolator to use - see below for a full list.          |
 +----------------------+-----------------------------------------------------------------+
-| magneticReflection   | String of white-space separate relfection names to use.         |
+| magneticReflection   | String of white-space separate reflection names to use.         |
 +----------------------+-----------------------------------------------------------------+
-| electricReflection   | String of white-space separate relfection names to use.         |
+| electricReflection   | String of white-space separate reflection names to use.         |
 +----------------------+-----------------------------------------------------------------+
 | fieldModulator       | Name of modulator object to apply to the field definition.      |
 +----------------------+-----------------------------------------------------------------+
