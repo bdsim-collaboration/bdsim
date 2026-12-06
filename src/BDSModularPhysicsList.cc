@@ -169,6 +169,7 @@ along with BDSIM.  If not, see <http://www.gnu.org/licenses/>.
 #include "G4Proton.hh"
 #include "G4ShortLivedConstructor.hh"
 
+#include <algorithm>
 #include <iomanip>
 #include <iterator>
 #include <limits>
@@ -339,18 +340,7 @@ BDSModularPhysicsList::BDSModularPhysicsList(const G4String& physicsList):
   incompatible["dna_chemistry_2"]  = {"dna", "dna_2", "dna_4", "dna_6", "dna_chemistry_1", "dna_chemistry",   "dna_chemistry_3"};
   incompatible["dna_chemistry_3"]  = {"dna", "dna_2", "dna_4", "dna_6", "dna_chemistry_1", "dna_chemistry_2", "dna_chemistry"};
 #endif
-  incompatible["em"]     = {"em_ss", "em_wvi", "em_1",   "em_2", "em_3", "em_4"};
-  incompatible["em_ss"]  = {"em",    "em_wvi", "em_1",   "em_2", "em_3", "em_4"};
-  incompatible["em_wvi"] = {"em",    "em_ss",  "em_1",   "em_2", "em_3", "em_4"};
-  incompatible["em_1"]   = {"em",    "em_ss",  "em_wvi", "em_2", "em_3", "em_4"};
-  incompatible["em_2"]   = {"em",    "em_ss",  "em_wvi", "em_1", "em_3", "em_4"};
-  incompatible["em_3"]   = {"em",    "em_ss",  "em_wvi", "em_1", "em_2", "em_4"};
-  incompatible["em_4"]   = {"em",    "em_ss",  "em_wvi", "em_1", "em_2", "em_3"};
-  incompatible["em_livermore"] = {"em_livermore_polarised"};
   incompatible["em_extra"] = {"muon", "muon_inelastic"};
-  incompatible["ftfp_bert"]    = {"ftfp_bert_hp", "ftf_bic", "qgsp_bert", "qgsp_bert_hp", "qgsp_bic", "qgsp_bic_hp"};
-  incompatible["ftfp_bert_hp"] = {"ftfp_bert",    "ftf_bic", "qgsp_bert", "qgsp_bert_hp", "qgsp_bic", "qgsp_bic_hp"};
-  incompatible["ftf_bic"]      = {"ftfp_bert", "ftfp_bert_hp", "qgsp_bert", "qgsp_bert_hp", "qgsp_bic", "qgsp_bic_hp"};
   incompatible["gamma_to_mumu"] = {"em_extra"};
   incompatible["hadronic_elastic"]      = {"hadronic_elastic_d", "hadronic_elastic_h", "hadronic_elastic_hp", "hadronic_elastic_lend", "hadronic_elastic_xs"};
   incompatible["hadronic_elastic_d"]    = {"hadronic_elastic",   "hadronic_elastic_h", "hadronic_elastic_hp", "hadronic_elastic_lend", "hadronic_elastic_xs"};
@@ -358,21 +348,51 @@ BDSModularPhysicsList::BDSModularPhysicsList(const G4String& physicsList):
   incompatible["hadronic_elastic_hp"]   = {"hadronic_elastic",   "hadronic_elastic_d", "hadronic_elastic_h",  "hadronic_elastic_lend", "hadronic_elastic_xs"};
   incompatible["hadronic_elastic_lend"] = {"hadronic_elastic",   "hadronic_elastic_d", "hadronic_elastic_h",  "hadronic_elastic_hp",   "hadronic_elastic_xs"};
   incompatible["hadronic_elastic_xs"]   = {"hadronic_elastic",   "hadronic_elastic_d", "hadronic_elastic_h",  "hadronic_elastic_hp",   "hadronic_elastic_lend"};
-  incompatible["ion_elastic"] = {"ion_elastic_qmd"};
-  incompatible["ionisation"] = {"em", "em_ss", "em_1", "em_2", "em_3", "em_4", "em_livermore"};
+  incompatible["ion_elastic"] = {"ion_inelastic_qmd"};
   incompatible["optical"] = {"cherenkov"};
-  incompatible["qgsp_bert"]    = {"ftfp_bert", "ftfp_bert_hp", "ftf_bic", "qgsp_bert_hp", "qgsp_bic",     "qgsp_bic_hp"};
-  incompatible["qgsp_bert_hp"] = {"ftfp_bert", "ftfp_bert_hp", "ftf_bic", "qgsp_bert",    "qgsp_bic",     "qgsp_bic_hp"};
-  incompatible["qgsp_bic"]     = {"ftfp_bert", "ftfp_bert_hp", "ftf_bic", "qgsp_bert",    "qgsp_bert_hp", "qgsp_bic_hp"};
-  incompatible["qgsp_bic_hp"]  = {"ftfp_bert", "ftfp_bert_hp", "ftf_bic", "qgsp_bert",    "qgsp_bert_hp", "qgsp_bic"};
   incompatible["muon"] = {"em_extra"};
-  incompatible["muon_inelastic"] = {"em_extra", "muon"};
+  incompatible["muon_inelastic"] = {"em_extra"};
 
+
+  // Lists that are complete constructors of the same Geant4 physics type, e.g. bElectromagnetic. Geant4
+  // silently drops whichever is registered second, so only one of each group may be used.
+  std::vector<G4String> emLists = {"em", "em_livermore", "em_livermore_polarised", "em_low_ep", "em_penelope",
+                                   "em_ss", "em_wvi", "em_1", "em_2", "em_3", "em_4"};
+  std::vector<G4String> hadronicInelasticLists = {"ftfp_bert", "ftfp_bert_hp", "ftf_bic", "qgsp_bert",
+                                                  "qgsp_bert_hp", "qgsp_bic", "qgsp_bic_hp", "shielding"};
+  std::vector<G4String> ionInelasticLists = {"ion", "ion_binary", "ion_inelastic_qmd", "ion_inclxx"};
 #if G4VERSION_NUMBER > 1019
-  for (const auto& name : {"em", "em_ss", "em_wvi", "em_1", "em_2", "em_3", "em_4"})
-    {incompatible[name].emplace_back("em_gs");}
-  incompatible["em_gs"] = {"em", "em_ss", "em_wvi", "em_1", "em_2", "em_3", "em_4"};
+  emLists.emplace_back("em_gs");
 #endif
+#if G4VERSION_NUMBER > 1022
+  ionInelasticLists.emplace_back("ion_php");
+#endif
+#if G4VERSION_NUMBER > 1039
+  hadronicInelasticLists.emplace_back("shielding_lend");
+  // DNA lists are complete EM constructors too.
+  for (const auto& kv : physicsConstructors)
+    {
+      if (BDS::StrContains(kv.first, "dna"))
+        {emLists.emplace_back(kv.first);}
+    }
+  // Both provide radioactive decay, so the processes would be duplicated.
+  incompatible["radioactivation"].emplace_back("decay_radioactive");
+#endif
+  for (const auto* group : {&emLists, &hadronicInelasticLists, &ionInelasticLists})
+    {
+      for (const auto& name : *group)
+        {
+          for (const auto& other : *group)
+            {
+              if (other != name)
+                {incompatible[name].emplace_back(other);}
+            }
+        }
+    }
+  // Ionisation duplicates the ionisation processes of every complete EM list.
+  for (const auto& name : emLists)
+    {incompatible["ionisation"].emplace_back(name);}
+
 #if G4VERSION_NUMBER > 1020
   incompatible["decay"].emplace_back("decay_spin"); // append for safety in future
   incompatible["decay_spin"] = {"decay"};
@@ -380,24 +400,6 @@ BDSModularPhysicsList::BDSModularPhysicsList(const G4String& physicsList):
 #if G4VERSION_NUMBER > 1039
   incompatible["shielding"].emplace_back("shielding_lend");
   incompatible["shielding_lend"] = {"shielding"};
-
-  // DNA lists are complete EM constructors of the same Geant4 type as the standard EM ones, so
-  // Geant4 would silently drop whichever is registered second. Forbid any combination.
-  for (const auto& kv : physicsConstructors)
-    {
-      const G4String& plName = kv.first;
-      if (!BDS::StrContains(plName, "dna"))
-        {continue;}
-      else
-        {
-          for (const G4String emName : {"em", "em_gs", "em_livermore", "em_livermore_polarised", "em_low_ep",
-                                        "em_penelope", "em_ss", "em_wvi", "em_1", "em_2", "em_3", "em_4"})
-            {
-              incompatible[plName].emplace_back(emName);
-              incompatible[emName].emplace_back(plName);
-            }
-        }
-    }
 #endif
 
   ParsePhysicsList(physicsList);
@@ -584,18 +586,22 @@ void BDSModularPhysicsList::ConfigureOptical()
 
 void BDSModularPhysicsList::CheckIncompatiblePhysics(const G4String& singlePhysicsIn) const
 {
-  // no need to check if key is present as we control both maps in the constructor
-  const std::vector<G4String>& forbidden = incompatible.at(singlePhysicsIn);
-  
-  for (const auto& key : forbidden)
-    {// for each forbidden physics list, check if it's activated
-      if (physicsActivated.at(key))
+  // True if list a names list b as incompatible.
+  auto forbids = [this](const G4String& a, const G4String& b)
+  {
+    auto search = incompatible.find(a);
+    if (search == incompatible.end())
+      {return false;} // no incompatible vector of other physics lists
+    return std::find(search->second.begin(), search->second.end(), b) != search->second.end();
+  };
+
+  // Check both directions so that the result does not depend on the order of the lists.
+  for (const auto& kv : physicsActivated)
+    {
+      if (kv.second && (forbids(singlePhysicsIn, kv.first) || forbids(kv.first, singlePhysicsIn)))
         {
           G4cerr << __METHOD_NAME__ << "Incompatible physics list \"" << singlePhysicsIn
-                 << "\" being used with already used \"" << key << "\"" << G4endl;
-          G4cout << "\"" << singlePhysicsIn << "\" cannot be used with the following:" << G4endl;
-          for (const auto& v : forbidden)
-            {G4cout << "\"" << v << "\"" << G4endl;}
+                 << "\" being used with already used \"" << kv.first << "\"" << G4endl;
           throw BDSException(__METHOD_NAME__, "Incompatible physics list.");
         }
     }
