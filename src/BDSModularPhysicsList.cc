@@ -441,7 +441,6 @@ void BDSModularPhysicsList::ParsePhysicsList(const G4String& physListName)
     {
       G4String name = G4String(physicsListName); // convert string to G4String.
       name = BDS::LowerCase(name);
-      temporaryName = name; // copy to temporary variable
       
       // search aliases
       auto result = aliasToOriginal.find(name);
@@ -465,6 +464,7 @@ void BDSModularPhysicsList::ParsePhysicsList(const G4String& physListName)
         {
           G4cout << __METHOD_NAME__ << "Constructing \"" << result->first << "\" physics list" << G4endl;
           CheckIncompatiblePhysics(name);
+          temporaryName = name; // Used by constructors with several variants, e.g. DNA().
           auto mem = result->second;
           (this->*mem)(); // call the function pointer in this instance of the class
         }
