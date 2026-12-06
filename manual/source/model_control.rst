@@ -1982,7 +1982,10 @@ Examples: ::
 |                              | Geant4 tracking integrators track spin correctly. Uses                 |
 |                              | `G4SpinDecayPhysics`. Available from Geant4.10.2.p01 onwards.          |
 +------------------------------+------------------------------------------------------------------------+
-| dna                          | G4EmDNAPhysics list.  Only applies to G4_WATER material.               |
+| dna                          | G4EmDNAPhysics list. Only applies to G4_WATER material. This and all   |
+|                              | `dna_X` variants are complete EM physics lists and replace standard EM |
+|                              | physics, so they cannot be used with `em` or any other `em_*` list     |
+|                              | except `em_extra`.                                                     |
 +------------------------------+------------------------------------------------------------------------+
 | dna_chemistry                | G4EmDNAChemistry list. From Geant4 10.2 onwards.                       |
 +------------------------------+------------------------------------------------------------------------+
