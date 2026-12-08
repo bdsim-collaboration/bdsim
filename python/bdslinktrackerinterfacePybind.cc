@@ -49,14 +49,8 @@ namespace py = pybind11;
 #include "G4VPhysicalVolume.hh"
 #include "G4VSolid.hh"
 
-#include "G4FastSimulationHelper.hh"
-#include "G4FastSimulationManagerProcess.hh"
-#include "G4Proton.hh"
 #include "G4coutDestination.hh"
 #include "G4ios.hh"
-#include "G4GenericIon.hh"
-#include "G4ProcessManager.hh"
-#include "G4ProcessVector.hh"
 #include "CLHEP/Units/SystemOfUnits.h"
 
 #include <algorithm>
@@ -408,40 +402,6 @@ void PrintLinkElementInfo(BDSIMLink* link, int iElement, const std::string& elem
   std::cout << out.str() << std::flush;
 }
 
-// Crystal channelling (G4ChannelingFastSimModel) is done with Geant4 fast
-// simulation, which BDSIM's channelling physics lists only activate for e-, e+ and
-// protons (BDS::ChannellingPhysicsComplete). The model itself works for any charged
-// particle, but ions (which all use the process manager of GenericIon) never reach
-// it, so they do not channel. When fast simulation is active for protons, it is
-// activated here for ions as well, in the same way as G4FastSimulationPhysics does
-// (once, after the physics is built).
-// TODO: fix this in BDSIM (activate fast simulation for GenericIon as well), and
-// remove this workaround.
-bool HasFastSimulation(G4ProcessManager* pm)
-{
-  if (!pm)
-    {return false;}
-  G4ProcessVector* pv = pm->GetProcessList();
-  for (G4int i = 0; i < (G4int)pv->size(); ++i)
-    {
-      if (dynamic_cast<G4FastSimulationManagerProcess*>((*pv)[i]))
-        {return true;}
-    }
-  return false;
-}
-
-void ActivateIonChannelling()
-{
-  static bool done = false;
-  if (done)
-    {return;}
-  done = true;
-  G4ProcessManager* pmProton = G4Proton::Proton()->GetProcessManager();
-  G4ProcessManager* pmIon    = G4GenericIon::GenericIon()->GetProcessManager();
-  if (pmIon && HasFastSimulation(pmProton) && !HasFastSimulation(pmIon))
-    {G4FastSimulationHelper::ActivateFastSimulation(pmIon);}
-}
-
 // G4Fragment::CalculateExcitationEnergy() prints a warning (five lines) whenever
 // the excitation energy of a fragment is below -10 eV. For heavy ions at LHC
 // energies this happens all the time through rounding alone: the excitation energy
@@ -603,7 +563,6 @@ void TrackXSuite(BDSLinkTrackerInterface *tracker_interface,
       {throw std::runtime_error("TrackXSuite> Could not determine the length of element " + elementName);}
     if (verbosity > 0)
       {PrintLinkElementInfo(link, iElement, elementName, n_active, collLength);}
-    ActivateIonChannelling();
     InstallG4coutFilter();
     link->BeamOn((G4int)bunch->Size());
     // get sampler data
