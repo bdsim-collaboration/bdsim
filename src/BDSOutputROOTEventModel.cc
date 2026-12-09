@@ -24,6 +24,7 @@ along with BDSIM.  If not, see <http://www.gnu.org/licenses/>.
 #include "BDSBeamPipeInfo.hh"
 #include "BDSMagnet.hh"
 #include "BDSMagnetStrength.hh"
+#include "BDSPhysicalVolumeInfo.hh"
 #include "BDSPhysicalVolumeInfoRegistry.hh"
 #include "BDSSamplerRegistry.hh"
 
@@ -164,6 +165,7 @@ void BDSOutputROOTEventModel::Flush()
 
   materialIDToName.clear();
   materialNameToID.clear();
+  physicalVolumeSubElementNames.clear();
   
   samplerNamesUnique.clear();
   samplerSPosition.clear();
@@ -387,6 +389,18 @@ void BDSOutputROOTEventModel::Fill(const std::vector<G4int>&                coll
       // always push it back even if an empty vector
       pvName.push_back(localPVNames);
       pvNameWPointer.push_back(localPVNamesWPointer);
+
+      // sub-element names, numbered exactly as the element's info numbers them
+      std::vector<std::string> localPhysicalVolumeSubElementNames;
+      if (setOfPVs)
+        {
+          BDSPhysicalVolumeInfo physicalVolumeSubElements(0);
+          for (auto pv : *setOfPVs)
+            {physicalVolumeSubElements.RegisterPhysicalVolumeSubElementsRecursively(pv);}
+          for (G4int id = 0; id < physicalVolumeSubElements.NumberOfPhysicalVolumeSubElements(); id++)
+            {localPhysicalVolumeSubElementNames.push_back(physicalVolumeSubElements.GetPhysicalVolumeSubElementName(id));}
+        }
+      physicalVolumeSubElementNames.push_back(localPhysicalVolumeSubElementNames);
 
       midT.push_back((float)(*i)->GetSynchronousTMiddle()/CLHEP::ns);
       staP.push_back((float)(*i)->GetStartMomentum()/CLHEP::GeV);
