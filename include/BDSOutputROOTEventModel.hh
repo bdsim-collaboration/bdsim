@@ -192,8 +192,8 @@ public:
   std::map<short int, std::string> materialIDToName;
   std::map<std::string, short int> materialNameToID;
 
-  /// Per element (same index as componentName): sub-element names, indexed by subElementID.
-  std::vector<std::vector<std::string>> subElementNames;
+  /// Per element (same index as componentName): sub-element names, indexed by physicalVolumeSubElementID.
+  std::vector<std::vector<std::string>> physicalVolumeSubElementNames;
   
   std::vector<std::string> samplerNamesUnique;
   std::vector<double>      samplerSPosition;

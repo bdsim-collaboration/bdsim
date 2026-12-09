@@ -52,8 +52,8 @@ BDSOutputROOTEventLoss::BDSOutputROOTEventLoss(bool storeTurnIn,
 					       bool storeTimeIn,
 					       bool storeStepLengthIn,
 					       bool storePreStepKineticEnergyIn,
-				       bool storePhysicsProcessesIn,
-				       bool storeSubElementIDIn):
+				         bool storePhysicsProcessesIn,
+				         bool storeSubElementIDIn):
   n(0),
   storeTurn(storeTurnIn),
   storeLinks(storeLinksIn),
@@ -143,7 +143,7 @@ void BDSOutputROOTEventLoss::Fill(const BDSHitEnergyDeposition* hit)
 
   if (storeSubElementID)
     {
-      subElementID.push_back(hit->GetSubElementID());
+      physicalVolumeSubElementID.push_back(hit->GetPhysicalVolumeSubElementID());
       subElementModelID.push_back(hit->GetSubElementModelID());
     }
 
@@ -202,7 +202,7 @@ void BDSOutputROOTEventLoss::Fill(const BDSOutputROOTEventLoss* other)
   preStepKineticEnergy = other->preStepKineticEnergy;
   postStepProcessType  = other->postStepProcessType;
   postStepProcessSubType = other->postStepProcessSubType;
-  subElementID           = other->subElementID;
+  physicalVolumeSubElementID = other->physicalVolumeSubElementID;
   subElementModelID      = other->subElementModelID;
 }
 
@@ -231,6 +231,6 @@ void BDSOutputROOTEventLoss::FlushLocal()
   preStepKineticEnergy.clear();
   postStepProcessType.clear();
   postStepProcessSubType.clear();
-  subElementID.clear();
+  physicalVolumeSubElementID.clear();
   subElementModelID.clear();
 }

@@ -165,7 +165,7 @@ void BDSOutputROOTEventModel::Flush()
 
   materialIDToName.clear();
   materialNameToID.clear();
-  subElementNames.clear();
+  physicalVolumeSubElementNames.clear();
   
   samplerNamesUnique.clear();
   samplerSPosition.clear();
@@ -391,16 +391,16 @@ void BDSOutputROOTEventModel::Fill(const std::vector<G4int>&                coll
       pvNameWPointer.push_back(localPVNamesWPointer);
 
       // sub-element names, numbered exactly as the element's info numbers them
-      std::vector<std::string> localSubElementNames;
+      std::vector<std::string> localPhysicalVolumeSubElementNames;
       if (setOfPVs)
         {
-          BDSPhysicalVolumeInfo subElements(0);
+          BDSPhysicalVolumeInfo physicalVolumeSubElements(0);
           for (auto pv : *setOfPVs)
-            {subElements.RegisterSubElementsRecursively(pv);}
-          for (G4int id = 0; id < subElements.NumberOfSubElements(); id++)
-            {localSubElementNames.push_back(subElements.GetSubElementName(id));}
+            {physicalVolumeSubElements.RegisterPhysicalVolumeSubElementsRecursively(pv);}
+          for (G4int id = 0; id < physicalVolumeSubElements.NumberOfPhysicalVolumeSubElements(); id++)
+            {localPhysicalVolumeSubElementNames.push_back(physicalVolumeSubElements.GetPhysicalVolumeSubElementName(id));}
         }
-      subElementNames.push_back(localSubElementNames);
+      physicalVolumeSubElementNames.push_back(localPhysicalVolumeSubElementNames);
 
       midT.push_back((float)(*i)->GetSynchronousTMiddle()/CLHEP::ns);
       staP.push_back((float)(*i)->GetStartMomentum()/CLHEP::GeV);

@@ -696,8 +696,9 @@ One entry in the model tree represents one beam line.
 +---------------------+--------------------------+--------------------------------------------------------------+
 | placementName       | std::vector<std::string> | Unique name for each placement                               |
 +---------------------+--------------------------+--------------------------------------------------------------+
-| subElementNames     | vector<vector<string>>   | Names of physical volumes within each element, indexed by    |
-|                     |                          | `subElementID`; outer index matches `componentName`.         |
+| sub-element names   | vector<vector<string>>   | Model field `physicalVolumeSubElementNames`, indexed by      |
+|                     |                          | `physicalVolumeSubElementID`; outer index matches            |
+|                     |                          | `componentName`.                                             |
 +---------------------+--------------------------+--------------------------------------------------------------+
 | componentType       | std::vector<std::string> | Beamline component type; "drift", "sbend", etc.              |
 +---------------------+--------------------------+--------------------------------------------------------------+
@@ -1226,8 +1227,9 @@ Extra information can be recorded but this typically dominates the output file s
 +------------------------+-----------------------+-------------------------------------------------------------------+
 | modelID                | std::vector<int>      | (optional) Index in model tree for where deposition occurred      |
 +------------------------+-----------------------+-------------------------------------------------------------------+
-| subElementID           | std::vector<int>      | (optional) Index of the physical volume within its beamline       |
-|                        |                       | element. Decode with its paired ID and `Model.subElementNames`.   |
+| sub-element ID         | std::vector<int>      | (optional) `physicalVolumeSubElementID`: local volume index       |
+|                        |                       | within its beamline element. Decode with `subElementModelID` and  |
+|                        |                       | `Model.physicalVolumeSubElementNames`.                            |
 +------------------------+-----------------------+-------------------------------------------------------------------+
 | subElementModelID      | std::vector<int>      | (optional) Model tree index of the element containing the         |
 |                        |                       | physical volume.                                                  |

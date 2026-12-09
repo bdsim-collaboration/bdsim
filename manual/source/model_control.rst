@@ -3698,8 +3698,8 @@ with the following options.
 |                                    | of this option.                                                    |
 +------------------------------------+--------------------------------------------------------------------+
 | storeElossSubElementID             | Store per-hit sub-element IDs in the energy deposition output.     |
-|                                    | This includes both `subElementID` and `subElementModelID`.         |
-|                                    | Default off.                                                       |
+|                                    | This includes both `physicalVolumeSubElementID` and                |
+|                                    | `subElementModelID`. Default off.                                  |
 +------------------------------------+--------------------------------------------------------------------+
 | storeElossPhysicsProcesses         | Store the post step process ID and sub-ID for the step.            |
 +------------------------------------+--------------------------------------------------------------------+

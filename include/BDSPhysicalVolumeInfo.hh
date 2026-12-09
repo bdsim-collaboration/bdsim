@@ -81,25 +81,25 @@ public:
   /// Register a volume as a sub-element of this element. IDs are 0..N-1 in
   /// registration order. Registering the same volume again returns its existing
   /// ID. A nullptr is ignored and returns -1.
-  G4int RegisterSubElement(G4VPhysicalVolume* pv);
+  G4int RegisterPhysicalVolumeSubElement(G4VPhysicalVolume* pv);
 
   /// Sub-element ID of a volume in this element, or -1 if not registered here.
-  G4int GetSubElementID(const G4VPhysicalVolume* pv) const;
+  G4int GetPhysicalVolumeSubElementID(const G4VPhysicalVolume* pv) const;
 
   /// Name of a sub-element by ID, or an empty string if unknown.
-  G4String GetSubElementName(G4int id) const;
+  G4String GetPhysicalVolumeSubElementName(G4int id) const;
 
   /// Number of registered sub-elements.
-  inline G4int NumberOfSubElements() const {return (G4int)subElementNames.size();}
+  inline G4int NumberOfPhysicalVolumeSubElements() const {return (G4int)physicalVolumeSubElementNames.size();}
 
   /// Register pv and every volume inside it, at any depth (depth first, parent
   /// before daughters). Volumes already registered keep their ID. nullptr is ignored.
-  void RegisterSubElementsRecursively(G4VPhysicalVolume* pv);
+  void RegisterPhysicalVolumeSubElementsRecursively(G4VPhysicalVolume* pv);
 
   /// Find the mass-world element this info corresponds to and register all of its
   /// volumes (any depth) as sub-elements. Does nothing if there is no matching
   /// mass-world element, e.g. curvilinear bridge or start / end sections.
-  void RegisterSubElementsFromMassWorld();
+  void RegisterPhysicalVolumeSubElementsFromMassWorld();
   
 private:
   BDSPhysicalVolumeInfo();
@@ -116,9 +116,9 @@ private:
   G4int        beamlineMassWorldIndex;
 
   /// Local sub-element ID for each volume in this element.
-  std::map<const G4VPhysicalVolume*, G4int> subElementIDs;
+  std::map<const G4VPhysicalVolume*, G4int> physicalVolumeSubElementIDs;
   /// Sub-element names, indexed by sub-element ID.
-  std::vector<G4String> subElementNames;
+  std::vector<G4String> physicalVolumeSubElementNames;
 };
 
 

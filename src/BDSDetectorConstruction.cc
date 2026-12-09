@@ -838,7 +838,7 @@ void BDSDetectorConstruction::PlaceBeamlineInWorld(BDSBeamline*          beamlin
 								     element->GetSPositionMiddle(),
 								     element->GetIndex(),
 								     beamline);
-	  theinfo->RegisterSubElementsFromMassWorld();
+	  theinfo->RegisterPhysicalVolumeSubElementsFromMassWorld();
 
 	  BDSPhysicalVolumeInfoRegistry::Instance()->RegisterInfo(pvs, theinfo, true);
         }

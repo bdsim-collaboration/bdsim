@@ -58,43 +58,43 @@ BDSPhysicalVolumeInfo::BDSPhysicalVolumeInfo(G4String nameIn,
 BDSPhysicalVolumeInfo::~BDSPhysicalVolumeInfo()
 {;}
 
-G4int BDSPhysicalVolumeInfo::RegisterSubElement(G4VPhysicalVolume* pv)
+G4int BDSPhysicalVolumeInfo::RegisterPhysicalVolumeSubElement(G4VPhysicalVolume* pv)
 {
   if (!pv)
     {return -1;}
-  auto search = subElementIDs.find(pv);
-  if (search != subElementIDs.end())
+  auto search = physicalVolumeSubElementIDs.find(pv);
+  if (search != physicalVolumeSubElementIDs.end())
     {return search->second;}
-  G4int id = (G4int)subElementNames.size();
-  subElementIDs[pv] = id;
-  subElementNames.push_back(pv->GetName());
+  G4int id = (G4int)physicalVolumeSubElementNames.size();
+  physicalVolumeSubElementIDs[pv] = id;
+  physicalVolumeSubElementNames.push_back(pv->GetName());
   return id;
 }
 
-G4int BDSPhysicalVolumeInfo::GetSubElementID(const G4VPhysicalVolume* pv) const
+G4int BDSPhysicalVolumeInfo::GetPhysicalVolumeSubElementID(const G4VPhysicalVolume* pv) const
 {
-  auto search = subElementIDs.find(pv);
-  return search != subElementIDs.end() ? search->second : -1;
+  auto search = physicalVolumeSubElementIDs.find(pv);
+  return search != physicalVolumeSubElementIDs.end() ? search->second : -1;
 }
 
-G4String BDSPhysicalVolumeInfo::GetSubElementName(G4int id) const
+G4String BDSPhysicalVolumeInfo::GetPhysicalVolumeSubElementName(G4int id) const
 {
-  if (id < 0 || id >= (G4int)subElementNames.size())
+  if (id < 0 || id >= (G4int)physicalVolumeSubElementNames.size())
     {return "";}
-  return subElementNames[id];
+  return physicalVolumeSubElementNames[id];
 }
 
-void BDSPhysicalVolumeInfo::RegisterSubElementsRecursively(G4VPhysicalVolume* pv)
+void BDSPhysicalVolumeInfo::RegisterPhysicalVolumeSubElementsRecursively(G4VPhysicalVolume* pv)
 {
   if (!pv)
     {return;}
-  RegisterSubElement(pv);
+  RegisterPhysicalVolumeSubElement(pv);
   G4LogicalVolume* lv = pv->GetLogicalVolume();
   for (G4int i = 0; i < (G4int)lv->GetNoDaughters(); i++)
-    {RegisterSubElementsRecursively(lv->GetDaughter(i));}
+    {RegisterPhysicalVolumeSubElementsRecursively(lv->GetDaughter(i));}
 }
 
-void BDSPhysicalVolumeInfo::RegisterSubElementsFromMassWorld()
+void BDSPhysicalVolumeInfo::RegisterPhysicalVolumeSubElementsFromMassWorld()
 {
   if (!beamlineMassWorld || beamlineMassWorldIndex < 0 ||
       beamlineMassWorldIndex >= (G4int)beamlineMassWorld->size())
@@ -110,7 +110,7 @@ void BDSPhysicalVolumeInfo::RegisterSubElementsFromMassWorld()
   if (!massPVs)
     {return;}
   for (auto pv : *massPVs)
-    {RegisterSubElementsRecursively(pv);}
+    {RegisterPhysicalVolumeSubElementsRecursively(pv);}
 }
 
 std::ostream &operator<<(std::ostream &out, BDSPhysicalVolumeInfo const &info)
