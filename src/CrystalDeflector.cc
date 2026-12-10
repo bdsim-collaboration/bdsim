@@ -194,9 +194,9 @@ void CrystalDeflector::BuildCrystal()
     G4Region* crystalRegion = new G4Region(crystalRegionName);
     crystalRegion->AddRootLogicalVolume(crystalLV);
 
-    //create the channeling model for this region
+    //create the channelling model for this region
     G4ChannelingFastSimModel* ChannelingModel = new G4ChannelingFastSimModel("ChannelingModel", crystalRegion);
-    //activate the channeling model
+    //activate the channelling model
     ChannelingModel->Input(crystalMaterial, crystalLattice);
     //setting bending angle of the crystal planes (default is 0)
     ChannelingModel->GetCrystalData()->SetBendingAngle(crystalBendingAngle,crystalLV);

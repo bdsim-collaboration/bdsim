@@ -24,33 +24,32 @@ along with BDSIM.  If not, see <http://www.gnu.org/licenses/>.
 #include <pybind11/numpy.h>
 namespace py = pybind11;
 
-#include "G4ParticleTable.hh"
-#include "G4ParticleDefinition.hh"
-#include "G4IonTable.hh"
-#include "Randomize.hh"
-
-#include "BDSLinkTrackerInterface.hh"
-#include "BDSIMLink.hh"
-#include "BDSLinkBunch.hh"
-#include "BDSSamplerCustom.hh"
-#include "BDSParser.hh"
-#include "BDSException.hh"
-#include "BDSIonDefinition.hh"
-#include "BDSParticleDefinition.hh"
 #include "BDSAcceleratorComponent.hh"
 #include "BDSAcceleratorComponentRegistry.hh"
+#include "BDSException.hh"
+#include "BDSIMLink.hh"
+#include "BDSIonDefinition.hh"
+#include "BDSLinkBunch.hh"
 #include "BDSLinkComponent.hh"
 #include "BDSLinkOpaqueBox.hh"
+#include "BDSLinkTrackerInterface.hh"
+#include "BDSParser.hh"
+#include "BDSParticleDefinition.hh"
+#include "BDSSamplerCustom.hh"
 
+#include "G4coutDestination.hh"
 #include "G4Electron.hh"
+#include "G4ios.hh"
+#include "G4IonTable.hh"
 #include "G4LogicalVolume.hh"
 #include "G4Material.hh"
+#include "G4ParticleDefinition.hh"
+#include "G4ParticleTable.hh"
 #include "G4Transform3D.hh"
 #include "G4VPhysicalVolume.hh"
 #include "G4VSolid.hh"
+#include "Randomize.hh"
 
-#include "G4coutDestination.hh"
-#include "G4ios.hh"
 #include "CLHEP/Units/SystemOfUnits.h"
 
 #include <algorithm>
@@ -87,7 +86,8 @@ void TrackRFTrack(BDSLinkTrackerInterface *tracker_interface,
                   py::object particles);
 
 
-namespace {
+namespace BDS
+{
 // Geant4 produces excited nuclei (isomers), with a non-zero level I in their PDG
 // ID (10LZZZAAAI), but G4IonTable::GetIon() does not find most of these when they
 // are sent back into the link in a later element ("Ion ... not found"). As a
@@ -165,7 +165,7 @@ BDSParticleDefinition* PrepareBDSParticleDefinition(long long int pdgIDIn, doubl
 
   return particleDefinition;
 }
-} // namespace
+} // namespace BDS
 
 PYBIND11_MODULE(bdslinktrackerinterface, m) {
   py::class_<BDSLinkTrackerInterface>(m,"BDSLinkTrackerInterface")
@@ -185,7 +185,7 @@ PYBIND11_MODULE(bdslinktrackerinterface, m) {
                                                          referenceIonCharge,
                                                          batchMode);
         // Reference particle with the electron mass for partially stripped ions
-        obj->SetReferenceParticleDefinition(PrepareBDSParticleDefinition(referenceParticlePDG,
+        obj->SetReferenceParticleDefinition(BDS::PrepareBDSParticleDefinition(referenceParticlePDG,
                                                                          0,
                                                                          referenceKineticEnergy,
                                                                          referenceIonCharge));
@@ -321,7 +321,8 @@ PYBIND11_MODULE(bdslinktrackerinterface, m) {
 
 // Print all volumes with a dense material (i.e. not vacuum or air) inside lv,
 // with their bounding box in the frame of the link box (beam axis at x = y = 0).
-namespace {
+namespace BDS
+{
 void PrintSolidVolumes(const G4LogicalVolume* lv, const G4Transform3D& toBox,
                        int depth, std::ostream& out)
 {
@@ -436,7 +437,7 @@ void InstallG4coutFilter()
     });
   G4iosSetDestination(&destination);
 }
-} // namespace
+} // namespace BDS
 
 void TrackXSuite(BDSLinkTrackerInterface *tracker_interface,
                             int iElement,
@@ -521,7 +522,7 @@ void TrackXSuite(BDSLinkTrackerInterface *tracker_interface,
             }
             G4double zp = BDSBunch::CalculateZp(xp, yp, 1);
 
-            auto partDef = PrepareBDSParticleDefinition(pdgid_ptr[i], p, 0, q);
+            auto partDef = BDS::PrepareBDSParticleDefinition(pdgid_ptr[i], p, 0, q);
             G4double t = - zeta_ptr[i] * CLHEP::m / (ref->Beta() * CLHEP::c_light);
 
             BDSParticleCoordsFull coords(x_ptr[i] * CLHEP::m,
@@ -562,8 +563,8 @@ void TrackXSuite(BDSLinkTrackerInterface *tracker_interface,
     if (collLength < 0)
       {throw std::runtime_error("TrackXSuite> Could not determine the length of element " + elementName);}
     if (verbosity > 0)
-      {PrintLinkElementInfo(link, iElement, elementName, n_active, collLength);}
-    InstallG4coutFilter();
+      {BDS::PrintLinkElementInfo(link, iElement, elementName, n_active, collLength);}
+    BDS::InstallG4coutFilter();
     link->BeamOn((G4int)bunch->Size());
     // get sampler data
     const BDSHitsCollectionSamplerLink* hits = link->SamplerHits();
@@ -651,7 +652,7 @@ void TrackXSuite(BDSLinkTrackerInterface *tracker_interface,
 
             auto track_id = hit->externalParticleID;
             auto parent_id = hit->externalParentID;
-            const int64_t pdg_id = GroundStatePDGID(hit->pdgID);
+            const int64_t pdg_id = BDS::GroundStatePDGID(hit->pdgID);
 
             if (track_id == parent_id){
                 // This is a primary particle as its parent is itself
