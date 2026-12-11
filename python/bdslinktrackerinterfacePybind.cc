@@ -60,6 +60,8 @@ namespace py = pybind11;
 #include <sstream>
 #include <stdexcept>
 #include <string>
+#include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 
@@ -573,13 +575,33 @@ void TrackXSuite(BDSLinkTrackerInterface *tracker_interface,
     {
         hitsCount = hits->GetSize();
     }
-    // Count the number of secondary particles that will be written back
-    // (neutral secondaries are skipped below if requested, so don't count them)
+    // A hit of the primary track (Geant4 parent ID 0) is not necessarily the incoming particle:
+    // a hadronic interaction can continue the primary track as another particle (e.g. a proton
+    // as a photon or a K0S). Such a hit is returned as a new particle, and the incoming one is
+    // lost. The incoming PDG ID of each sent particle, by its ID (sent as its own parent ID):
+    std::unordered_map<int64_t, int64_t> incomingPDGID;
+    for (ssize_t i = 0; i < n; ++i)
+    {
+        if (active_state[i]) { incomingPDGID[trackid_ptr[i]] = BDS::GroundStatePDGID(pdgid_ptr[i]); }
+    }
+    auto isIncomingParticle = [&](const BDSHitSamplerLink* hit) {
+        auto it = incomingPDGID.find(hit->externalParticleID);
+        return it != incomingPDGID.end() && it->second == BDS::GroundStatePDGID(hit->pdgID);
+    };
+
+    // Count the number of new particles that will be written back: secondaries, and primary
+    // tracks that changed identity (only the first hit of a primary track is used, see below).
+    // Neutral ones are skipped below if requested, so don't count them.
     size_t secondaryCount = 0;
+    std::unordered_set<int64_t> primaryTrackSeen;
     for (size_t i = 0; i < hitsCount; i++)
     {
         auto hit = (*hits)[i];
-        if (hit->externalParticleID == hit->externalParentID) { continue; }
+        if (hit->externalParticleID == hit->externalParentID)
+        {
+            if (!primaryTrackSeen.insert(hit->externalParticleID).second) { continue; }
+            if (isIncomingParticle(hit)) { continue; }
+        }
         if (hit->charge == 0 && tracker_interface->GetNoNeutralParticles()) { continue; }
         secondaryCount++;
     }
@@ -615,6 +637,8 @@ void TrackXSuite(BDSLinkTrackerInterface *tracker_interface,
 
     size_t free_slot_index = 0;
     size_t n_multiple_primary_hits = 0;
+    size_t n_changed_identity = 0;
+    bool prim_track_seen = false;
     for (size_t i=0; i < active_state.size(); i++){
         if (!active_state.at(i)){
             continue; // This was an inactive particle that hasn't been processed, do not change it
@@ -654,9 +678,10 @@ void TrackXSuite(BDSLinkTrackerInterface *tracker_interface,
             auto parent_id = hit->externalParentID;
             const int64_t pdg_id = BDS::GroundStatePDGID(hit->pdgID);
 
+            // A hit of the primary track (its parent is itself), still being the incoming particle
+            bool is_primary = false;
             if (track_id == parent_id){
-                // This is a primary particle as its parent is itself
-                if (prim_survied) {
+                if (prim_track_seen) {
                     // The primary crossed more than one output sampler: it was not stopped
                     // at the end of the element (e.g. missing user limits in the physics
                     // list). Keep the first hit; later ones belong to other elements.
@@ -664,6 +689,16 @@ void TrackXSuite(BDSLinkTrackerInterface *tracker_interface,
                     ++hits_index;
                     continue;
                 }
+                prim_track_seen = true;
+                is_primary = isIncomingParticle(hit);
+                if (!is_primary) {
+                    // The primary track continued as another particle: the incoming particle
+                    // is lost, and this is a new particle (with the incoming one as parent)
+                    ++n_changed_identity;
+                }
+            }
+
+            if (is_primary){
                 prim_survied = true;
 
                 set_element<double>(s, i, s_ptr[i] + collLength / CLHEP::m);
@@ -702,7 +737,8 @@ void TrackXSuite(BDSLinkTrackerInterface *tracker_interface,
                 set_element<int64_t>(at_element, prod_write_index, at_element_ptr[i]); // same element as the parent
                 set_element<int64_t>(at_turn, prod_write_index, at_turn_ptr[i]);
                 set_element<double>(charge_ratio, prod_write_index, qratio);
-                set_element<int64_t>(parentid, prod_write_index, parent_id);
+                // The primary this particle comes from (for a secondary, this is parent_id)
+                set_element<int64_t>(parentid, prod_write_index, prim_part_id);
                 set_element<int64_t>(state, prod_write_index, 1);
                 double chi_val = qratio / mratio;
                 set_element<double>(chi, prod_write_index, chi_val);
@@ -747,7 +783,13 @@ void TrackXSuite(BDSLinkTrackerInterface *tracker_interface,
             set_element<double>(deltap, i, delta_eff);
         }
         prim_survied = false; // reset for next particle
+        prim_track_seen = false;
         sum_secondary_energy = 0.0;
+    }
+    if (verbosity > 0 && n_changed_identity > 0) {
+        std::cout << "TrackXSuite> " << n_changed_identity << " primaries in element " << elementName
+                  << " continued as another particle (returned as a new particle, if not filtered)."
+                  << std::endl;
     }
     if (n_multiple_primary_hits > 0) {
         std::cerr << "TrackXSuite> WARNING: " << n_multiple_primary_hits << " extra sampler hits of "
