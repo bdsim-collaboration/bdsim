@@ -169,8 +169,17 @@ BDSParticleDefinition* PrepareBDSParticleDefinition(long long int pdgIDIn, doubl
 }
 } // namespace BDS
 
+// Version of the API that xcoll relies on (TrackXSuite and the particle bookkeeping in it).
+// Increase it whenever xcoll needs a change in this interface, so that xcoll can refuse
+// a BDSIM build that is too old (the BDSIM version alone does not tell for develop builds).
+// 1: TrackXSuite with verbosity, seed in GetInstance, primaries that change identity
+//    returned as new particles
+static constexpr int xcollLinkAPIVersion = 1;
+
 PYBIND11_MODULE(bdslinktrackerinterface, m) {
-  py::class_<BDSLinkTrackerInterface>(m,"BDSLinkTrackerInterface")
+  py::class_<BDSLinkTrackerInterface> linkTrackerInterface(m, "BDSLinkTrackerInterface");
+  linkTrackerInterface.attr("XcollLinkAPIVersion") = xcollLinkAPIVersion;
+  linkTrackerInterface
       .def_static("GetInstance", [](std::string bdsimConfigFile,
                                     int referenceParticlePDG,
                                     double referenceKineticEnergy,
