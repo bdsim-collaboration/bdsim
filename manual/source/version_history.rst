@@ -20,7 +20,10 @@ Bug Fixes
 
 * Fix a segfault when querying a field map that is overlaid on a replica volume.
 * Fix a field query that is queried in time. It would take the number of points from y and not t.
-
+* Fix treatment of photon polarisation in laser Compton scattering, where the Stokes vector was being
+  incorrectly treated as a normal 3D vector. The rotation from local to global coordinates was also
+  being performed in the wrong direction. This change affects the distributions of Compton scattered
+  electrons and photons for any polarised laserwire where `laserOffsetTheta != 0`.
 
 v1.8.2 - 2026 / 11 / 12
 =======================
