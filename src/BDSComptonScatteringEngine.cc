@@ -76,7 +76,6 @@ void BDSComptonScatteringEngine::PerformCompton(const G4ThreeVector& boost,G4int
   G4double scatteredGammaEnergy = ScatteredEnergy(theta);
   G4double phi = MCPhi(theta,scatteredGammaEnergy);
   G4ThreeVector scatteredGammaUnitVector(std::sin(theta)*std::cos(phi), std::sin(theta)*std::sin(phi), std::cos(theta));
-  // Transform back to rest frame
   scatteredGammaUnitVector.transform(restToTheory.inverse());
   scatteredGamma.setVect(scatteredGammaUnitVector * scatteredGammaEnergy);
   scatteredGamma.setE(scatteredGammaEnergy);
