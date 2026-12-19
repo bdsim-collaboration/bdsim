@@ -18,6 +18,7 @@ along with BDSIM.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef QUERY_H
 #define QUERY_H
 
+#include <exception>
 #include <iomanip>
 #include <iostream>
 #include <string>

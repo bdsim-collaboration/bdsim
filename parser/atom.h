@@ -18,6 +18,7 @@ along with BDSIM.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef ATOM_H
 #define ATOM_H
 
+#include <exception>
 #include <iomanip>
 #include <iostream>
 #include <string>

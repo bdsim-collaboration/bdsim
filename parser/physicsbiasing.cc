@@ -17,6 +17,7 @@ along with BDSIM.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "physicsbiasing.h"
 
+#include <exception>
 #include <iomanip>
 #include <iostream>
 #include <sstream>
