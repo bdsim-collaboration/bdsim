@@ -18,6 +18,7 @@ along with BDSIM.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef PLACEMENT_H
 #define PLACEMENT_H
 
+#include <exception>
 #include <iomanip>
 #include <iostream>
 #include <string>

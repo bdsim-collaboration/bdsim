@@ -18,6 +18,7 @@ along with BDSIM.  If not, see <http://www.gnu.org/licenses/>.
 #include "parameters.h"
 
 #include <cstdio>
+#include <exception>
 #include <iomanip>
 #include <iostream>
 #include <list>

@@ -18,6 +18,7 @@ along with BDSIM.  If not, see <http://www.gnu.org/licenses/>.
 #ifndef COOLINGCHANNEL_H
 #define COOLINGCHANNEL_H
 
+#include <exception>
 #include <iomanip>
 #include <iostream>
 #include <list>
